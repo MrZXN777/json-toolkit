@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>JSON Toolkit — format, validate, explore</title>
+<style>
+:root{--bg:#0a0e14;--pnl:#111a24;--pnl2:#0d141c;--line:#1f2d3a;--fg:#e6f0f7;--dim:#8299ab;--neon:#39ff14;--cyan:#00e5ff;--red:#ff3b6b;--amber:#ffb020}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#12202c,var(--bg));color:var(--fg);font:15px/1.55 ui-sans-serif,system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
+header.top{display:flex;align-items:center;gap:12px}
+header.top h1{font:700 1.5rem/1 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.tag{color:var(--dim);margin:4px 0 22px}
+.card{background:linear-gradient(180deg,var(--pnl),var(--pnl2));border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin:0 0 6px}
+textarea{width:100%;background:#070d13;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:11px 12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;outline:none;resize:vertical;min-height:150px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.btn{cursor:pointer;background:#0e1a24;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:8px 14px;font-weight:600;font-size:.85rem}.btn:hover{border-color:var(--cyan)}
+.btn.go{background:linear-gradient(90deg,var(--neon),var(--cyan));color:#04120b;border:none}
+select{background:#070d13;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:7px}
+.status{font-size:.85rem}.ok{color:var(--neon)}.bad{color:var(--red)}
+pre{margin:0;background:#070d13;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:420px}
+.k{color:var(--cyan)}.s{color:var(--neon)}.n{color:var(--amber)}.b{color:var(--red)}
+.foot{color:var(--dim);font-size:.78rem;text-align:center;margin-top:30px}.foot a{color:var(--cyan)}
+::selection{background:var(--cyan);color:#04120b}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span style="font-size:1.6rem">📦</span><h1>JSON Toolkit</h1></header>
+  <p class="tag">Format, validate, minify and explore JSON — all in your browser.</p>
+
+  <div class="card">
+    <label>Input JSON</label>
+    <textarea id="inp" oninput="validate()">{"name":"ZXN","tools":30,"tags":["osint","dev","security"],"active":true,"meta":{"stars":0,"open_source":true}}</textarea>
+    <div class="row">
+      <button class="btn go" onclick="format()">✦ Format</button>
+      <button class="btn" onclick="minify()">Minify</button>
+      <label class="tag" style="margin:0">indent</label>
+      <select id="indent" onchange="format()"><option>2</option><option>4</option><option>tab</option></select>
+      <label class="tag" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="sort" onchange="format()"> sort keys</label>
+      <button class="btn" onclick="copyOut()">Copy</button>
+      <span class="status" id="status"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Output</label>
+    <pre id="out">—</pre>
+  </div>
+
+  <p class="foot">Nothing uploaded · <a href="https://github.com/MrZXN777/json-toolkit">source</a></p>
+</div>
+<script>
+const inp=document.getElementById('inp'), out=document.getElementById('out'), status=document.getElementById('status');
+function parse(){return JSON.parse(inp.value);}
+function sortObj(o){if(Array.isArray(o))return o.map(sortObj);if(o&&typeof o==='object')return Object.keys(o).sort().reduce((a,k)=>(a[k]=sortObj(o[k]),a),{});return o;}
+function hl(j){return j.replace(/&/g,'&amp;').replace(/</g,'&lt;')
+  .replace(/"(\\.|[^"\\])*"(?=\s*:)/g,'<span class="k">$&</span>')
+  .replace(/: ("(\\.|[^"\\])*")/g,': <span class="s">$1</span>')
+  .replace(/: (-?\d+\.?\d*(e[+-]?\d+)?)/gi,': <span class="n">$1</span>')
+  .replace(/: (true|false|null)/g,': <span class="b">$1</span>');}
+function validate(){try{parse();status.innerHTML='<span class="ok">✓ valid JSON</span>';return true;}catch(e){status.innerHTML='<span class="bad">✗ '+e.message+'</span>';return false;}}
+function ind(){const v=document.getElementById('indent').value;return v==='tab'?'\t':+v;}
+function format(){if(!validate())return;let o=parse();if(document.getElementById('sort').checked)o=sortObj(o);out.innerHTML=hl(JSON.stringify(o,null,ind()));}
+function minify(){if(!validate())return;out.innerHTML=hl(JSON.stringify(parse()));}
+function copyOut(){navigator.clipboard.writeText(out.textContent);}
+format();
+</script>
+</body>
+</html>
